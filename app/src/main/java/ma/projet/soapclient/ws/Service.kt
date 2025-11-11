@@ -3,6 +3,7 @@ package ma.projet.soapclient.ws
 import ma.projet.soapclient.beans.Compte
 import ma.projet.soapclient.beans.TypeCompte
 import org.ksoap2.SoapEnvelope
+import org.ksoap2.serialization.PropertyInfo
 import org.ksoap2.serialization.SoapObject
 import org.ksoap2.serialization.SoapSerializationEnvelope
 import org.ksoap2.transport.HttpTransportSE
@@ -55,11 +56,14 @@ class Service {
      * @param solde Solde initial du compte.
      * @param type Type du compte (COURANT ou EPARGNE).
      */
-    fun createCompte(solde: Double, type: TypeCompte): Boolean {
-        val request = SoapObject(NAMESPACE, METHOD_CREATE_COMPTE).apply {
-            addProperty("solde", solde)
-            addProperty("type", type.name)
-        }
+    fun createCompte(solde: Double, compteType: TypeCompte): Boolean {
+        val request = SoapObject(NAMESPACE, METHOD_CREATE_COMPTE)
+        
+        // Convert Double to String for serialization (ksoap2 has issues with Double directly)
+        // The server should be able to parse the string back to a number
+        request.addProperty("solde", solde.toString())
+        request.addProperty("type", compteType.name)
+        
         val envelope = SoapSerializationEnvelope(SoapEnvelope.VER11).apply {
             dotNet = false
             setOutputSoapObject(request)
@@ -80,9 +84,16 @@ class Service {
      * @param id Identifiant du compte à supprimer.
      */
     fun deleteCompte(id: Long): Boolean {
-        val request = SoapObject(NAMESPACE, METHOD_DELETE_COMPTE).apply {
-            addProperty("id", id)
+        val request = SoapObject(NAMESPACE, METHOD_DELETE_COMPTE)
+        
+        // Use PropertyInfo to properly serialize Long
+        val idProperty = PropertyInfo().apply {
+            name = "id"
+            value = id
+            type = PropertyInfo.LONG_CLASS
         }
+        request.addProperty(idProperty)
+        
         val envelope = SoapSerializationEnvelope(SoapEnvelope.VER11).apply {
             dotNet = false
             setOutputSoapObject(request)

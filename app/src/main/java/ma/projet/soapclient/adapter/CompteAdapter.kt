@@ -15,7 +15,6 @@ import java.util.*
 class CompteAdapter : RecyclerView.Adapter<CompteAdapter.CompteViewHolder>() {
     private var comptes = mutableListOf<Compte>()
 
-    // Listeners pour gérer les clics sur Modifier et Supprimer
     var onEditClick: ((Compte) -> Unit)? = null
     var onDeleteClick: ((Compte) -> Unit)? = null
 
@@ -73,9 +72,6 @@ class CompteAdapter : RecyclerView.Adapter<CompteAdapter.CompteViewHolder>() {
         private val btnEdit: MaterialButton = view.findViewById(R.id.btnEdit)
         private val btnDelete: MaterialButton = view.findViewById(R.id.btnDelete)
 
-        /**
-         * Associe un objet Compte aux vues.
-         */
         fun bind(compte: Compte) {
             id.text = "Compte Numéro ${compte.id}"
             solde.text = "${compte.solde} DH"
